@@ -2,6 +2,8 @@
 
 /**** Special variables ****/
 $fn = 100;
+// Small variable allowing for consistent overlapping
+eps = 1;
 
 /**** Parameters ****/
 // Space between the base plate and the clamp arm
@@ -67,7 +69,7 @@ if(hole_radius > base_plate_thickness+bump_height)
 
 rotate([0,-90,-90]) // Rotation for vertical model
 difference(){
-    linear_extrude(height=total_width)
+    linear_extrude(height=total_width, convexity=3)
         difference(){
             // Main shape
             polygon([
@@ -89,26 +91,27 @@ difference(){
         }
     // Jaw
     rotate([0,90,0])
-        linear_extrude(height=total_length+0.1)
+        translate([0,0,-eps])
+        linear_extrude(height=total_length+2*eps, convexity = 2)
             mirror([1,0,0])
                 polygon([
-                    [jaw_arm_thickness+jaw_tooth_length, -0.1],
+                    [jaw_arm_thickness+jaw_tooth_length, -eps],
                     [jaw_arm_thickness+jaw_tooth_length, jaw_arm_thickness],
                     [jaw_arm_thickness, jaw_arm_thickness],
                     [jaw_arm_thickness, jaw_arm_thickness+jaw_arm_length],
                     [jaw_arm_thickness+jaw_between_arms, jaw_arm_thickness+jaw_arm_length],
                     [jaw_arm_thickness+jaw_between_arms, jaw_arm_thickness],
                     [jaw_arm_thickness+jaw_between_arms-jaw_tooth_length, jaw_arm_thickness],
-                    [jaw_arm_thickness+jaw_between_arms-jaw_tooth_length,-0.1],
+                    [jaw_arm_thickness+jaw_between_arms-jaw_tooth_length,-eps],
                 ]);
     // Canyon
     mirror([0,1,0])
         translate([clamp_bloc+clamp_length+canyon_gap/2, 0, (total_width-canyon_gap)/2])
             rotate([90,0,0])
-                linear_extrude(height=total_bump_height+0.1)
+                linear_extrude(height=total_bump_height+eps, convexity=1)
                     union()
                     {
-                        square([0.1+space_between_clamp_and_bump+bump_length+bump_height+base_plate_thickness-canyon_gap/2, canyon_gap]);
+                        square([space_between_clamp_and_bump+bump_length+bump_height+base_plate_thickness-canyon_gap/2, canyon_gap]);
                         translate([0, canyon_gap/2,0])
                             circle(canyon_gap/2);
                     }
@@ -116,20 +119,20 @@ difference(){
     translate([0,0,total_width])
         mirror([0,0,1])
             translate([clamp_bloc+clamp_length+space_between_clamp_and_bump+bump_length/2,total_bump_height-hole_distance,0])
+            translate([0,0,-eps])
                 union(){
-                    // Bolt space
-                    linear_extrude(height=bolt_thickness)
-                        circle(r=bolt_radius, $fn=6);
+                    // Bolt pocket
+                    cylinder(bolt_thickness+eps, bolt_radius, bolt_radius, $fn=6);
                     // Screw hole
-                    cylinder(total_width, hole_radius, hole_radius);
+                    cylinder(total_width+2*eps, hole_radius, hole_radius);
             }
     // Rounded clamp
     translate([clamp_length+clamp_bloc-total_width/2, total_height,0])
     rotate([90,0,0])
-    linear_extrude(height=clamp_arm_thickness)
+    translate([0,0,-eps]) linear_extrude(height=clamp_arm_thickness+2*eps, convexity=2)
     difference()
     {
-        square([0.1+total_width/2, total_width]);
+        translate([0,-eps,0]) square([total_width/2 + eps, total_width+2*eps]);
         translate([0,total_width/2,0]) circle(total_width/2);
     }
 }
